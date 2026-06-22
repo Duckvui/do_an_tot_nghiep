@@ -1,0 +1,43 @@
+.benhnhan-wrapper {
+  padding: 24px;
+  background: #f1f5f9;
+  min-height: 100vh;
+}
+
+.benhnhan-card {
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+}
+
+.benhnhan-search {
+  margin-bottom: 16px;
+}
+
+.search-input {
+  width: 320px;
+}
+
+.benhnhan-row {
+  cursor: pointer;
+}
+
+.benhnhan-row:hover {
+  background: #f8fafc;
+}
+
+.benhnhan-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.benhnhan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.label {
+  color: #64748b;
+  font-size: 14px;
+}
