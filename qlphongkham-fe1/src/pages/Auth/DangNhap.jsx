@@ -1,253 +1,109 @@
 import React, { useState } from "react";
-
-import {
-  Form,
-  Input,
-  Button,
-  Typography,
-  message
-} from "antd";
-
-import {
-  UserOutlined,
-  LockOutlined
-} from "@ant-design/icons";
-
+import { Form, Input, Button, Typography, message } from "antd";
+import { UserOutlined, LockOutlined } from "@ant-design/icons";
 import { apiRequest } from "../../services/api";
 
 const { Title, Text } = Typography;
 
 const Login = () => {
-
   const [loading, setLoading] = useState(false);
-
   const [serverError, setServerError] = useState("");
 
   const onFinish = async (values) => {
-
     setLoading(true);
     setServerError("");
-
     try {
-
-      const res = await apiRequest(
-        "/login",
-        "POST",
-        values
-      );
-
+      const res = await apiRequest("/login", "POST", values);
+      // Logic xử lý token giữ nguyên như cũ của bạn
       let rawToken = res?.token;
-
-      if (rawToken && typeof rawToken === "string") {
-
-        const match =
-          rawToken.match(/\d+\|[\w\d]+/);
-
-        const cleanToken =
-          match ? match[0] : rawToken;
-
-        localStorage.setItem(
-          "token",
-          cleanToken
-        );
-
-        localStorage.setItem(
-          "user",
-          JSON.stringify(res.user || {})
-        );
-
-        localStorage.setItem(
-          "permissions",
-          JSON.stringify(
-            res.permissions || []
-          )
-        );
-
+      if (rawToken) {
+        const match = rawToken.match(/\d+\|[\w\d]+/);
+        localStorage.setItem("token", match ? match[0] : rawToken);
+        localStorage.setItem("user", JSON.stringify(res.user || {}));
+        localStorage.setItem("permissions", JSON.stringify(res.permissions || []));
+        
         message.success("Đăng nhập thành công");
-        const user = res.user;
-
-        const role =
-            user?.vai_tro;
-
-          if (role === "benh_nhan") {
-
-            window.location.href = "/home";
-
-          } else {
-
-            window.location.href = "/TongQuan";
-
-        }
+        window.location.href = res.user?.vai_tro === "benh_nhan" ? "/home" : "/TongQuan";
       }
-
     } catch (err) {
-
-      console.log(err);
-
-      setServerError(
-        err.message ||
-        "Sai tài khoản hoặc mật khẩu"
-      );
-
+      setServerError(err.message || "Sai tài khoản hoặc mật khẩu");
     } finally {
-
       setLoading(false);
     }
   };
 
   return (
-
-    <div className="w-screen h-screen flex overflow-hidden">
-
-      {/* LEFT */}
-
-      <div className="w-1/2 h-full bg-[#2f54eb] text-white px-16 py-12 flex flex-col justify-between">
-
-        <div className="flex justify-center items-center flex-1">
-
+    <div className="w-screen h-screen flex overflow-hidden font-sans bg-gray-50">
+      {/* LEFT: Decorate Area */}
+      <div className="w-1/2 h-full bg-gradient-to-br from-[#2f54eb] to-[#1d39c4] text-white p-12 flex flex-col justify-center relative overflow-hidden">
+        {/* Decorative Circles */}
+        <div className="absolute top-[-10%] right-[-10%] w-64 h-64 bg-white opacity-10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-[-10%] left-[-10%] w-80 h-80 bg-blue-400 opacity-20 rounded-full blur-3xl"></div>
+        
+        <div className="relative z-10">
+          <Title level={1} className="!text-white !font-bold !mb-4">
+            Chào mừng đến với<br />Nha Khoa DV
+          </Title>
+          <Text className="!text-blue-100 !text-lg">
+            Hệ thống quản lý phòng khám hiện đại, giúp bạn chăm sóc nụ cười một cách chuyên nghiệp và hiệu quả nhất.
+          </Text>
           <img
             src="https://img.freepik.com/free-photo/doctor-with-his-arms-crossed-white-background_1368-5790.jpg"
             alt="doctor"
-            className="w-[80%] h-auto object-contain"
+            className="w-[70%] mt-12 rounded-2xl shadow-2xl border-4 border-white/10"
           />
-
         </div>
-
-        <div>
-
-          <div className="flex items-center gap-2 mb-4">
-
-            <div className="w-3 h-3 bg-white rounded-full"></div>
-          </div>
-
-          <Title
-            level={2}
-            className="!text-white !mb-3"
-          >
-            Nha Khoa DV
-          </Title>
-
-          <Text className="!text-gray-200 !text-base">
-            Nha khoa DV nơi chăm sóc nụ cười của bạn,
-
-          </Text>
-
-        </div>
-
       </div>
 
-      {/* RIGHT */}
-
-      <div className="w-1/2 h-full bg-white flex items-center justify-center">
-
-        <div className="w-[430px]">
-
-          <div className="mb-10">
-
-            <Text className="!text-[#2f54eb] !text-lg !font-semibold">
-              Nha khoa DV xin chào!
-            </Text>
-
-            <Title
-              level={1}
-              className="!mb-2"
-            >
-              Login
-            </Title>
-
-            <Text className="!text-gray-500">
-              Enter your account information
-            </Text>
-
+      {/* RIGHT: Login Form */}
+      <div className="w-1/2 h-full flex items-center justify-center bg-white p-8">
+        <div className="w-[400px]">
+          <div className="mb-8">
+            <h2 className="text-3xl font-bold text-gray-800 mb-2">Đăng nhập</h2>
+            <p className="text-gray-500">Vui lòng nhập thông tin để truy cập hệ thống</p>
           </div>
 
-          <Form
-            layout="vertical"
-            onFinish={onFinish}
-            size="large"
-          >
-
-            <Form.Item
-              name="username"
-              rules={[
-                {
-                  required: true,
-                  message:
-                    "Vui lòng nhập tên đăng nhập"
-                }
-              ]}
-            >
-
+          <Form layout="vertical" onFinish={onFinish} size="large">
+            <Form.Item name="username" rules={[{ required: true, message: "Vui lòng nhập username" }]}>
               <Input
-                prefix={<UserOutlined />}
+                prefix={<UserOutlined className="text-gray-400 mr-2" />}
                 placeholder="Username"
-                className="h-[52px] rounded-xl"
-
-                onChange={() =>
-                  setServerError("")
-                }
+                className="h-[50px] rounded-xl border-gray-200 hover:border-[#2f54eb] focus:border-[#2f54eb]"
+                onChange={() => setServerError("")}
               />
-
             </Form.Item>
 
-            <Form.Item
-              name="password"
-              rules={[
-                {
-                  required: true,
-                  message:
-                    "Vui lòng nhập mật khẩu"
-                }
-              ]}
-            >
-
+            <Form.Item name="password" rules={[{ required: true, message: "Vui lòng nhập mật khẩu" }]}>
               <Input.Password
-                prefix={<LockOutlined />}
+                prefix={<LockOutlined className="text-gray-400 mr-2" />}
                 placeholder="Password"
-                className="h-[52px] rounded-xl"
-
-                onChange={() =>
-                  setServerError("")
-                }
+                className="h-[50px] rounded-xl border-gray-200 hover:border-[#2f54eb] focus:border-[#2f54eb]"
+                onChange={() => setServerError("")}
               />
-
             </Form.Item>
 
             {serverError && (
-
-              <div className="text-red-500 mb-4 text-sm">
+              <div className="text-red-500 mb-4 text-sm bg-red-50 p-2 rounded-lg text-center">
                 {serverError}
               </div>
-
             )}
-
-            <div className="flex justify-end mb-6">
-
-              <button
-                type="button"
-                className="text-[#2f54eb] text-sm"
-              >
-                Forgot password?
-              </button>
-
-            </div>
 
             <Button
               type="primary"
               htmlType="submit"
               block
               loading={loading}
-              className="!h-[52px] !rounded-xl !bg-[#2f54eb]"
+              className="h-[50px] rounded-xl !bg-[#2f54eb] hover:!bg-[#1d39c4] text-lg font-medium mt-2"
             >
-              Login
+              Đăng nhập
             </Button>
-
           </Form>
 
+          <div className="mt-6 text-center text-gray-400 text-sm">
+            Nha Khoa DV © 2026 - Giải pháp quản lý y tế thông minh
+          </div>
         </div>
-
       </div>
-
     </div>
   );
 };

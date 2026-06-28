@@ -44,6 +44,14 @@ export default function Navbar() {
       )
     },
     {
+      key: "chat",
+      label:(
+        <Link to = "/chat">
+          chat
+        </Link>
+      )
+    },
+    {
       key: "logout",
       label: (
         <span onClick={handleLogout}>
@@ -77,7 +85,7 @@ export default function Navbar() {
             >
               Đặt lịch
             </button>
-
+            
           {!user ? (
             <Link
               to="/login"

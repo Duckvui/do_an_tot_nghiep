@@ -412,6 +412,45 @@ export function Navbar({
                 </button>
                 <button
 
+                    onClick={() => {
+
+                      navigate("/chat");
+
+                      setShowMenu(false);
+
+                    }}
+
+                    className="
+                      w-full
+                      flex
+                      items-center
+                      gap-3
+                      px-4
+                      py-3
+                      rounded-2xl
+                      hover:bg-slate-100
+                      transition-all
+                      text-slate-700
+                      font-medium
+                    "
+                  >
+
+                    <i
+                      className="
+                        bi
+                        bi-chat-dots
+                      "
+                    ></i>
+
+                    <span>
+
+                      Chat
+
+                    </span>
+
+                  </button>
+                <button
+
                   onClick={() => {
 
                     navigate("/thong-bao");

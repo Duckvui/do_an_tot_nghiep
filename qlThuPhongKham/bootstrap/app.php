@@ -9,23 +9,25 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
+        channels: __DIR__.'/../routes/channels.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // 1. Đăng ký tên middleware để dùng trong api.php
+
         $middleware->alias([
             'check.perm' => \App\Http\Middleware\CheckPermission::class,
         ]);
 
-        // 2. KHẮC PHỤC LỖI CSRF: Loại bỏ kiểm tra CSRF cho các route API
         $middleware->validateCsrfTokens(except: [
             'api/*',
             'login',
-            'register'
+            'register',
+            'broadcasting/auth',
         ]);
 
-        // 3. Hỗ trợ Sanctum
         $middleware->statefulApi();
+
+        $middleware->trustProxies();
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

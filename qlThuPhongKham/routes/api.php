@@ -1,7 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-
+use Illuminate\Support\Facades\Broadcast;
+Broadcast::routes([
+    'middleware' => ['auth:sanctum']
+]);
 use App\Http\Controllers\{
     AuthController,
     TaiKhoanController,
@@ -33,6 +36,7 @@ use App\Http\Controllers\{
     DonXinNghiController,
     ThongBaoController,
     NguoiDungThongBaoController,
+    MessageController,
 };
 
 /*
@@ -56,6 +60,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [TaiKhoanController::class, 'me']);
     Route::post('/me/update', [TaiKhoanController::class, 'updateProfile']);
     Route::post('/logout', [AuthController::class, 'logout']);
+     Route::post('/chat/send', [MessageController::class, 'send']);
+     Route::get('/chat/users',[MessageController::class, 'getChatUsers']);
+     Route::get(
+    '/chat/search',
+    [MessageController::class, 'searchUsers']
+);
+    Route::get('/chat/{userId}', [MessageController::class, 'getMessages']);
     Route::match(
     ['post', 'put'],
     '/reset-password',

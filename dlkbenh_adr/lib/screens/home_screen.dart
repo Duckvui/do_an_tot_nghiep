@@ -13,6 +13,8 @@ import '../services/medical_history_service.dart';
 import '../model/bac_si.dart';
 import '../services/book_appointment_service.dart';
 import 'sevices_screen.dart';
+import 'chat_list_screen.dart';
+import 'chat_screen.dart';
 class DentalHomeScreen extends StatefulWidget {
   const DentalHomeScreen({super.key});
 
@@ -749,11 +751,17 @@ class _DentalHomeScreenState
                         );
                       },
                     ),
-
-                    homeCard(
-                      Icons.more_horiz,
-                      "Thêm",
-                      () {},
+                homeCard(
+                  Icons.chat_bubble_outline,
+                  "Tin nhắn",
+                  () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const ChatListScreen(),
+                      ),
+                    );
+                  },
                     ),
                   ],
                 ),

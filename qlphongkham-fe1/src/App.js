@@ -29,6 +29,8 @@ import HomeBenhNhan from "./pages/PageBenhNhan/home";
 
 import DatLich from "./pages/PageBenhNhan/DatLich";
 
+import Nhantin from "./pages/QLTTCN/Nhantin";
+
 import LichSuDatLich from "./pages/PageBenhNhan/LichSuDatLich";
 function App() {
 
@@ -124,11 +126,15 @@ function App() {
         path="/lich-su-dat-lich"
         element={<LichSuDatLich />}
       />
+      <Route
+      path = "/chat"
+      element={<Nhantin/>}
+      />
       </Routes>
      
       {/* WEBSITE BỆNH NHÂN */}
 
-
+      
 
     </BrowserRouter>
   );
