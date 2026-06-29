@@ -50,6 +50,15 @@ const PaymentManagement = () => {
   const [invoices, setInvoices] =
     useState([]);
 
+  const [quy, setQuy] =
+    useState(null);
+
+  const [giaoDichQuy, setGiaoDichQuy] =
+    useState([]);
+
+  const [caLamViec, setCaLamViec] =
+    useState(null);
+
   const [searchText, setSearchText] =
     useState('');
 
@@ -135,9 +144,43 @@ const PaymentManagement = () => {
     }
   };
 
+  const fetchFundData = async () => {
+
+    try {
+
+      const [quyRes, caRes, giaoDichRes] = await Promise.all([
+        getAll('/quy'),
+        getAll('/ca-dang-mo'),
+        getAll('/giao-dich-quy')
+      ]);
+
+      setQuy(
+        Array.isArray(quyRes)
+          ? quyRes[0]
+          : (quyRes?.data || quyRes || null)
+      );
+
+      setCaLamViec(
+        Array.isArray(caRes)
+          ? caRes[0]
+          : (caRes?.data || caRes || null)
+      );
+
+      setGiaoDichQuy(
+        Array.isArray(giaoDichRes)
+          ? giaoDichRes
+          : (giaoDichRes?.data || [])
+      );
+
+    } catch (err) {
+      console.log('Không tải được thông tin quỹ:', err);
+    }
+  };
+
   useEffect(() => {
 
     fetchInvoices();
+    fetchFundData();
 
   }, []);
 
@@ -393,21 +436,23 @@ const PaymentManagement = () => {
     const tongTien =
       selectedInvoice.tong_tien || 0;
 
-    if (
+    const tongKhachDua =
       phuongThuc === 'tien_mat'
-    ) {
+        ? tienKhachDua
+        : phuongThuc === 'hon_hop'
+          ? tienKhachDua + tienChuyenKhoan
+          : tienChuyenKhoan;
 
-      const thua =
-        tienKhachDua - tongTien;
+    const thua = tongKhachDua - tongTien;
 
-      setTienThuaTraKhach(
-        thua > 0 ? thua : 0
-      );
-    }
+    setTienThuaTraKhach(
+      thua > 0 ? thua : 0
+    );
 
   }, [
 
     tienKhachDua,
+    tienChuyenKhoan,
     phuongThuc,
     selectedInvoice
   ]);
@@ -545,6 +590,33 @@ const PaymentManagement = () => {
         payload
       );
 
+      if (tienThuaTraKhach > 0) {
+
+        if (!caLamViec?.id) {
+          message.warning(
+            "Đã thanh toán nhưng chưa tạo được phiếu trả vì chưa có ca đang mở!"
+          );
+        } else {
+          try {
+            await create('/phieu-thu-chi-ca', {
+              ca_id: caLamViec.id,
+              loai_phieu: 'chi',
+              so_tien: tienThuaTraKhach,
+              ly_do: `Trả tiền thừa hóa đơn khám #${id}`
+            });
+
+            message.success(
+              "Đã tự động tạo phiếu trả tiền thừa!"
+            );
+          } catch (phieuError) {
+            console.log("Lỗi tạo phiếu trả:", phieuError);
+            message.warning(
+              "Thanh toán thành công nhưng tạo phiếu trả tiền thừa thất bại!"
+            );
+          }
+        }
+      }
+
       console.log(
         "PAYMENT:",
         res
@@ -557,6 +629,7 @@ const PaymentManagement = () => {
       setShowModal(false);
 
       fetchInvoices();
+      fetchFundData();
 
     } catch (err) {
 
@@ -760,6 +833,10 @@ const PaymentManagement = () => {
 
         </Title>
 
+        <div style={{ marginBottom: 20, padding: '12px 16px', borderRadius: 8, background: '#f6ffed', border: '1px solid #b7eb8f', fontSize: 16, fontWeight: 700 }}>
+          Số tiền hiện có trong quỹ: {Number(quy?.so_du_hien_tai || 0).toLocaleString()} đ
+        </div>
+
         <Input
 
           placeholder="Tìm bệnh nhân"
@@ -791,6 +868,37 @@ const PaymentManagement = () => {
           rowKey="kham_benh_id"
         />
 
+      </Card>
+
+      <Card style={{ marginTop: 20 }}>
+        <Title level={4}>Giao dịch quỹ gần đây</Title>
+
+        <Table
+          dataSource={giaoDichQuy}
+          rowKey={(record, index) => record.id || index}
+          pagination={{ pageSize: 8 }}
+          locale={{ emptyText: 'Chưa có giao dịch quỹ' }}
+          columns={[
+            {
+              title: 'Loại',
+              render: (_, item) => item.loai_phieu || item.loai || '---'
+            },
+            {
+              title: 'Số tiền',
+              render: (_, item) => `${Number(item.so_tien || 0).toLocaleString()} đ`
+            },
+            {
+              title: 'Nội dung',
+              render: (_, item) => item.ly_do || item.noi_dung || '---'
+            },
+            {
+              title: 'Thời gian',
+              render: (_, item) => item.created_at
+                ? new Date(item.created_at).toLocaleString('vi-VN')
+                : '---'
+            }
+          ]}
+        />
       </Card>
 
       {/* ================================= */}
@@ -927,6 +1035,10 @@ const PaymentManagement = () => {
 
                 đ
 
+              </div>
+
+              <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 8, background: '#f6ffed', border: '1px solid #b7eb8f', fontWeight: 700 }}>
+                Quỹ hiện có: {Number(quy?.so_du_hien_tai || 0).toLocaleString()} đ
               </div>
 
               {/* PAYMENT METHOD */}
@@ -1122,8 +1234,7 @@ const PaymentManagement = () => {
 
               {
 
-                phuongThuc ===
-                'tien_mat'
+                (phuongThuc === 'tien_mat' || phuongThuc === 'hon_hop')
 
                 &&
 
@@ -1147,6 +1258,12 @@ const PaymentManagement = () => {
                     }
 
                     đ
+
+                    {tienThuaTraKhach > 0 && (
+                      <div style={{ marginTop: 6, color: '#cf1322' }}>
+                        Khi xác nhận sẽ tự tạo phiếu chi trả lại khách.
+                      </div>
+                    )}
 
                   </div>
                 )

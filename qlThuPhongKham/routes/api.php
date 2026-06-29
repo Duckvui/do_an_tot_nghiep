@@ -193,7 +193,8 @@ Route::middleware('auth:sanctum')->group(function () {
         'tiep-don/thong-ke-trang-thai',
         [TiepDonController::class, 'thongKeTrangThai']
         );
-
+        Route::get('/tiep-don/thong-ke-trang-thai', [ThongKeController::class, 'trangThaiTiepDon']);
+        Route::get('/tiep-don/thong-ke-loai', [ThongKeController::class, 'loaiTiepDon']);
         Route::get(
             'tiep-don/thong-ke-loai',
             [TiepDonController::class, 'thongKeLoaiTiepDon']

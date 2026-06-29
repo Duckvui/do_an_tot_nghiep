@@ -162,4 +162,39 @@ public function nhanVien(Request $request)
 
     return response()->json($data);
 }
+public function trangThaiTiepDon(Request $request)
+{
+    $thang = $request->thang;
+    $nam = $request->nam;
+
+    $data = DB::table('tiep_don')
+        ->select(
+            'trang_thai',
+            DB::raw('COUNT(*) as so_luong')
+        )
+        ->whereMonth('created_at', $thang)
+        ->whereYear('created_at', $nam)
+        ->groupBy('trang_thai')
+        ->get();
+
+    return response()->json($data);
+}
+
+public function loaiTiepDon(Request $request)
+{
+    $thang = $request->thang;
+    $nam = $request->nam;
+
+    $data = DB::table('tiep_don')
+        ->select(
+            'loai',
+            DB::raw('COUNT(*) as so_luong')
+        )
+        ->whereMonth('created_at', $thang)
+        ->whereYear('created_at', $nam)
+        ->groupBy('loai')
+        ->get();
+
+    return response()->json($data);
+}
 }
