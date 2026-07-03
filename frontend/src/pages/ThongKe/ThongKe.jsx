@@ -215,7 +215,7 @@ const normalizeMedicines = (value) => {
     id: item.id,
     tenThuoc: item.tenThuoc ?? item.ten_thuoc ?? "Chưa cập nhật",
     soLuong: Number(item.soLuong ?? item.tong_ban ?? 0),
-    doanhThu: Number(item.doanhThu ?? item.tong_tien ?? 0),
+    doanhThu: Number(item.doanhThu ?? item.doanh_thu ?? 0),
   }));
 };
 
@@ -354,9 +354,9 @@ export default function ThongKe() {
       getAll(`tiep-don/thong-ke-trang-thai${query}`),
       getAll(`tiep-don/thong-ke-loai${query}`),
     ];
-
+    
     const results = await Promise.allSettled(requests);
-
+    console.log(results);
     const values = results.map((item) =>
       item.status === "fulfilled" ? item.value : null
     );

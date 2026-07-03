@@ -106,15 +106,6 @@ const { Title } = Typography;
 
     e.preventDefault();
 
-    if (!caLamViec?.id) {
-
-      message.error(
-        "Bạn chưa điểm danh hoặc ca làm việc chưa mở!"
-      );
-
-      return;
-    }
-
     try {
 
       await create('/phieu-thu-chi-ca', {

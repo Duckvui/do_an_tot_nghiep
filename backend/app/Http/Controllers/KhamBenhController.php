@@ -484,9 +484,7 @@ public function update(
                         'kham_benh_id' =>
 
                             $khamBenh->id,
-
-                        'ngay_ke' => now(),
-
+                        'bac_si_id'    => $tiepDon->bac_si_id,
                         'created_at' => now(),
 
                         'updated_at' => now()

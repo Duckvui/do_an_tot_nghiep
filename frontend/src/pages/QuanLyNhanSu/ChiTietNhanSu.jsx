@@ -33,13 +33,13 @@ const ChiTietNhanSu = () => {
 
   return (
     <div style={{ padding: '24px' }}>
-      <Button 
-        icon={<ArrowLeftOutlined />} 
-        onClick={() => navigate('/admin/staff')} 
-        style={{ marginBottom: 16 }}
-      >
-        Quay lại danh sách
-      </Button>
+    <Button
+      icon={<ArrowLeftOutlined />}
+      onClick={() => navigate(-1)}
+      style={{ marginBottom: 16 }}
+    >
+      Quay lại
+    </Button>
 
       <Card>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

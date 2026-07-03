@@ -174,24 +174,62 @@ class _BookAppointmentScreenState
   // =========================
   Future<void> pickTime() async {
 
-    final picked =
-    await showTimePicker(
+  final List<TimeOfDay> times = [];
 
-      context: context,
+  // 07:30 -> 12:30
+  for (int h = 7; h <= 12; h++) {
+    for (int m in [0, 15, 30, 45]) {
 
-      initialTime:
-      TimeOfDay.now(),
-    );
+      if (h == 7 && m < 30) continue;
+      if (h == 12 && m > 30) continue;
 
-    if (picked != null) {
-
-      setState(() {
-
-        selectedTime = picked;
-      });
+      times.add(TimeOfDay(hour: h, minute: m));
     }
   }
 
+  // 13:30 -> 19:00
+  for (int h = 13; h <= 19; h++) {
+    for (int m in [0, 15, 30, 45]) {
+
+      if (h == 13 && m < 30) continue;
+      if (h == 19 && m > 0) continue;
+
+      times.add(TimeOfDay(hour: h, minute: m));
+    }
+  }
+
+  final picked = await showModalBottomSheet<TimeOfDay>(
+    context: context,
+    builder: (_) {
+      return SizedBox(
+        height: 450,
+        child: ListView.builder(
+          itemCount: times.length,
+          itemBuilder: (context, index) {
+
+            final t = times[index];
+
+            return ListTile(
+              leading: const Icon(Icons.access_time),
+              title: Text(
+                "${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}",
+              ),
+              onTap: () {
+                Navigator.pop(context, t);
+              },
+            );
+          },
+        ),
+      );
+    },
+  );
+
+  if (picked != null) {
+    setState(() {
+      selectedTime = picked;
+    });
+  }
+}
   // =========================
   // ĐẶT LỊCH
   // =========================

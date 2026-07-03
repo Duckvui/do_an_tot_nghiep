@@ -22,7 +22,6 @@ export default function useKhamBenh() {
   const [chiDinhPhongId, setChiDinhPhongId] = useState("");
 
   const isLocked =
-    selectedPatient?.trang_thai === "hoan_thanh" ||
     selectedPatient?.trang_thai === "da_thanh_toan";
 
   const loadData = useCallback(async () => {

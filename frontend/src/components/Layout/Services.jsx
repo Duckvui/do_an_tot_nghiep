@@ -2,15 +2,7 @@ import React, { useEffect, useState } from "react";
 import { getServices } from "../../services/publicService";
 import { Link } from "react-router-dom";
 
-/**
- * Luxe Services - Premium Service List Component (Updated)
- * 
- * Mã nguồn đã được tối ưu hóa với:
- * - Cấu trúc ServiceCard riêng biệt.
- * - Định dạng tiền tệ VND tự động.
- * - Hiệu ứng hover và badge trạng thái (Phổ biến, Mới, Đề xuất).
- * - Bố cục Grid linh hoạt (Responsive).
- */
+
 
 const ServiceCard = ({ service }) => {
   // Định dạng giá tiền sang VND
@@ -18,7 +10,7 @@ const ServiceCard = ({ service }) => {
     style: 'currency',
     currency: 'VND',
   }).format(service.gia).replace('₫', 'đ');
-
+  console.log("Service data:", service);
   // Xác định nhãn (badge) dựa trên dữ liệu dịch vụ
   const getBadge = () => {
     if (service.is_popular) return { text: "Phổ biến", color: "bg-blue-600" };
@@ -34,7 +26,11 @@ const ServiceCard = ({ service }) => {
       {/* Container Hình ảnh */}
       <div className="relative aspect-[4/3] overflow-hidden">
         <img
-          src={service.anh_dich_vu?.[0]?.hinh_anh || "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?q=80&w=800&auto=format&fit=crop"}
+          src={
+    service.anh_dich_vu?.[0]?.hinh_anh
+      ? `http://127.0.0.1:8000${service.anh_dich_vu[0].hinh_anh}`
+      : "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?q=80&w=800&auto=format&fit=crop"
+  }
           alt={service.ten_dich_vu}
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
         />

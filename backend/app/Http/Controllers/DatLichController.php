@@ -108,7 +108,20 @@ public function store(Request $request)
     }
 
     DB::beginTransaction();
+// Không cho đặt lịch nhỏ hơn hoặc bằng thời gian hiện tại
+    if ($request->ngay_hen == now()->toDateString()) {
 
+        $thoiGianHen = Carbon::parse(
+            $request->ngay_hen . ' ' . $request->gio_hen
+        );
+
+        if ($thoiGianHen->lte(now())) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Giờ hẹn phải lớn hơn thời gian hiện tại.'
+            ], 422);
+        }
+    }
     try {
 
         // =========================

@@ -95,7 +95,7 @@ export default function DoctorDashboard() {
     if (!saved) return;
 
     window.setTimeout(() => {
-      printIndication();
+      InChiDinh();
     }, 300);
   };
 

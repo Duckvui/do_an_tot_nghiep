@@ -649,7 +649,81 @@ try {
             ]);
         }
     }
+    if($request->phuong_thuc_thanh_toan === 'chuyen_khoan') {
+        $quy = Quy::first();
+        if ($quy) {
+            $quy->increment('so_du_hien_tai', $tongTien);
+            $quy->refresh();
+            DB::table('giao_dich_quys')->insert([
+                'quy_id' => $quy->id,
+                'tai_khoan_id' => Auth::id(),
+                'loai' => 'Thu',
+                'so_tien' => $tongTien,
+                'so_du_sau_giao_dich' => $quy->so_du_hien_tai,
+                'noi_dung' => 'Thu tiền chuyển khoản từ hóa đơn #' . $hoaDon->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+    }
+    if ($request->phuong_thuc_thanh_toan === 'hon_hop') {
 
+    $quy = Quy::first();
+
+    /**
+     * TIỀN MẶT
+     */
+    if ($tienMat > 0 && $quy) {
+
+        $quy->increment('so_du_hien_tai', $tienMat);
+
+        $quy->refresh();
+
+        DB::table('giao_dich_quys')->insert([
+
+            'quy_id' => $quy->id,
+
+            'tai_khoan_id' => Auth::id(),
+
+            'loai' => 'Thu_tien_mat',
+
+            'so_tien' => $tienMat,
+
+            'so_du_sau_giao_dich' => $quy->so_du_hien_tai,
+
+            'noi_dung' => 'Thu tiền mặt từ hóa đơn #' . $hoaDon->id,
+
+            'created_at' => now(),
+
+            'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * CHUYỂN KHOẢN
+     */
+    if ($tienCK > 0) {
+
+        DB::table('giao_dich_quys')->insert([
+
+            'quy_id' => $quy?->id,
+
+            'tai_khoan_id' => Auth::id(),
+
+            'loai' => 'Thu',
+
+            'so_tien' => $tienCK,
+
+            'so_du_sau_giao_dich' => $quy?->so_du_hien_tai ?? 0,
+
+            'noi_dung' => 'Thu tiền chuyển khoản từ hóa đơn #' . $hoaDon->id,
+
+            'created_at' => now(),
+
+            'updated_at' => now(),
+        ]);
+    }
+}
     return response()->json([
 
         'success' => true,

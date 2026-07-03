@@ -108,7 +108,9 @@ export default function DatLich() {
         message.error(res?.message || "Đặt lịch thất bại");
       }
     } catch (error) {
-      message.error("Có lỗi xảy ra");
+  console.log(error);
+
+  message.error(error.message || "Có lỗi xảy ra");
     } finally {
       setLoading(false);
     }

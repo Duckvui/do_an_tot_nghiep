@@ -26,6 +26,7 @@ import DiemDanh from "./pages/DiemDanh/DiemDanh";
 import ThongBao from "./pages/ThongBao/ThongBao";
 
 import HomeBenhNhan from "./pages/PageBenhNhan/home";
+import XQuangRang from "./pages/ChiDinh/XQuangRang";
 
 import DatLich from "./pages/PageBenhNhan/DatLich";
 
@@ -129,8 +130,16 @@ function App() {
       <Route
       path = "/chat"
       element={<Nhantin/>}
+      />  <Route
+        path="/x-quang-rang"
+        element={<XQuangRang />}
       />
       </Routes>
+    
+      {/* <Route
+        path="/x-quang-rang"
+        element={<XQuangRang />}
+      /> */}
      
       {/* WEBSITE BỆNH NHÂN */}
 

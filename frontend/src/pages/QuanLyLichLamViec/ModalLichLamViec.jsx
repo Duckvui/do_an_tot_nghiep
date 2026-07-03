@@ -15,6 +15,7 @@ import {
   Switch,
   Avatar,
   Space,
+  message,
 } from "antd";
 
 import {
@@ -162,14 +163,13 @@ export default function AssignModal({
         res
       );
 
-      setNhanVienData(
+      const list = Array.isArray(res)
+      ? res
+      : res.data || [];
 
-        Array.isArray(res)
-
-          ? res
-
-          : res.data || []
-      );
+    setNhanVienData(
+      list.filter(item => item.vai_tro_id !== 6)
+    );
 
     } catch (error) {
 
@@ -267,8 +267,8 @@ export default function AssignModal({
         );
       }
 
-      alert(
-        "Lưu lịch thành công"
+      message.success(
+        "Lưu phân công thành công"
       );
 
       onClose();
