@@ -4,6 +4,7 @@ import Services from "../../components/Layout/Services";
 import Doctors from "../../components/Layout/Doctor";
 import Footer from "../../components/Layout/FooterBenhNhan";
 import Contact from "../../components/Layout/Contact";
+import AI from "../AiCode/AISymptom";
 export default function HomeBenhNhan() {
   return (
     <>
@@ -11,6 +12,7 @@ export default function HomeBenhNhan() {
       <Hero />
       <Services />
       <Doctors />
+      <AI />
       <Footer />
     </>
   );

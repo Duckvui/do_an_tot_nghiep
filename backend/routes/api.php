@@ -37,6 +37,7 @@ use App\Http\Controllers\{
     ThongBaoController,
     NguoiDungThongBaoController,
     MessageController,
+    AIController
 };
 
 /*
@@ -51,6 +52,7 @@ use App\Http\Controllers\{
 */
 
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/ai/analyze', [AIController::class, 'analyze']);
 Route::get('ca-dang-mo', [DiemDanhController::class, 'getCaDangMo']);
 Route::get('/public/dich-vu', [DichVuController::class, 'index']);
 Route::post('/public/dat-lich', [DatLichController::class, 'store']);
