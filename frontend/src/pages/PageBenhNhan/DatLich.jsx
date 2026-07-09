@@ -24,6 +24,7 @@ export default function DatLich() {
   const [loading, setLoading] = useState(false);
   const [doctors, setDoctors] = useState([]);
   const [services, setServices] = useState([]);
+  const [LichDaDat , setLichDaDat] = useState([]);
   const [tongTien, setTongTien] = useState(0);
   const bacSiId = Form.useWatch("bacSiId", form);
   const dichVuId = Form.useWatch("dichVuId", form);
@@ -33,9 +34,60 @@ export default function DatLich() {
   (x) => x.id === bacSiId
 );
   useEffect(() => {
-    loadData();
-  }, []);
+    loadData();loadLichDaDat();
+  }, [bacSiId, ngayHen]);
+  const generateTimeSlots = () => {
+  const slots = [];
 
+  // Ca sáng: 07:30 -> 12:30
+  let current = dayjs("07:30", "HH:mm");
+  const endMorning = dayjs("12:30", "HH:mm");
+
+  while (
+    current.isBefore(endMorning) ||
+    current.isSame(endMorning)
+  ) {
+    slots.push(current.format("HH:mm"));
+    current = current.add(15, "minute");
+  }
+ 
+  // Ca chiều: 13:30 -> 19:00
+  current = dayjs("13:30", "HH:mm");
+  const endAfternoon = dayjs("19:00", "HH:mm");
+
+  while (
+    current.isBefore(endAfternoon) ||
+    current.isSame(endAfternoon)
+  ) {
+    slots.push(current.format("HH:mm"));
+    current = current.add(15, "minute");
+  }
+
+  return slots;
+};
+const timeSlots = generateTimeSlots();
+const gioDaDat = Array.isArray(LichDaDat)
+  ? LichDaDat.map(item => item.gio_hen.substring(0, 5))
+  : [];
+const gioConTrong = timeSlots.filter(
+  time => !gioDaDat.includes(time)
+);
+  const loadLichDaDat = async () => {
+    if(!bacSiId || !ngayHen) {
+      setLichDaDat([]);
+      return;
+    }
+    try{
+     const res = await getAll(
+  `lich-dat-da-co-san?bac_si_id=${bacSiId}&ngay_hen=${ngayHen.format("YYYY-MM-DD")}`);
+    setLichDaDat(res.data || []);
+    console.log(res);
+    }
+    catch (error) {
+    console.log(error);
+    message.error("Không tải được dữ liệu lịch đã đặt");
+}
+    }
   const loadData = async () => {
     try {
       const [bacSi, khamTongQuat ,thamMy] = await Promise.all([
@@ -109,8 +161,20 @@ export default function DatLich() {
       }
     } catch (error) {
   console.log(error);
-
-  message.error(error.message || "Có lỗi xảy ra");
+message.error({
+  content: (
+    <div
+      style={{
+        fontSize: 20,
+        fontWeight: "bold",
+        width: 450,
+      }}
+    >
+      {error.message}
+    </div>
+  ),
+  duration: 8,
+});
     } finally {
       setLoading(false);
     }
@@ -233,11 +297,13 @@ return (
                         },
                       ]}
                     >
-                      <TimePicker
-                        format="HH:mm"
-                        minuteStep={15}
-                        style={{ width: "100%" }}
-                      />
+                      <Select
+                              placeholder="Chọn giờ khám"
+                              options={gioConTrong.map(time => ({
+                                value: time,
+                                label: time,
+                              }))}
+                            />
                     </Form.Item>
               </Col>
             </Row>

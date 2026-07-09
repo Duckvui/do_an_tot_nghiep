@@ -45,7 +45,7 @@ class BenhNhanController extends Controller
                 $request->phone
 
             )->first();
-
+           
             /**
              * =========================
              * ĐÃ TỒN TẠI

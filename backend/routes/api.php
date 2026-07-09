@@ -58,6 +58,7 @@ Route::get('/public/dich-vu', [DichVuController::class, 'index']);
 Route::post('/public/dat-lich', [DatLichController::class, 'store']);
 Route::post('/tai-khoan/dang-ky', [TaiKhoanController::class, 'register']);
 Route::get('/public/bac-si', [NhanSuController::class, 'getDoctors']);
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [TaiKhoanController::class, 'me']);
     Route::post('/me/update', [TaiKhoanController::class, 'updateProfile']);
@@ -73,6 +74,7 @@ Route::middleware('auth:sanctum')->group(function () {
     ['post', 'put'],
     '/reset-password',
     [TaiKhoanController::class, 'resetPassword']);
+    Route::get('benh-nhan', [BenhNhanController::class, 'index']);
     Route::get('/lich-lam-viec/tai-khoan/{id}',[LichLamViecController::class, 'getByTaiKhoan']);
     Route::get( '/diem-danh/thang', [DiemDanhController::class, 'thongKeTheoThang'] );
     Route::get( '/diem-danh/tuan', [DiemDanhController::class, 'thongKeTheoTuan'] );
@@ -121,6 +123,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/tiep-don/{id}', [TiepDonController::class, 'destroy']);
         // Thêm dòng này vào nhóm quyền Lễ tân/Admin
         Route::put('/tiep-don/{id}', [TiepDonController::class, 'update']);
+        Route::get('so-luong-cho-kham', [TiepDonController::class, 'getDanhSachChoKhamTheoPhong']);
         Route::apiResource('manage/dat-lich', DatLichController::class)->except(['store']);
         Route::put('/manage/dat-lich/check-in/{id}', [DatLichController::class, 'update']);
         Route::post('/tiep-don', [TiepDonController::class, 'store']);
@@ -220,6 +223,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::prefix('admin/vi-tien')->group(function () {
             Route::get('/', [GiaoDichViController::class, 'adminDanhSachGiaoDich']);
             Route::post('/xac-nhan/{id}', [GiaoDichViController::class, 'xacNhanThanhToan']);
+            Route::post('/huy/{id}', [GiaoDichViController::class, 'huyGiaoDich']);
         });
 
         Route::get('/lich-lam-viec', [LichLamViecController::class, 'index']);
@@ -243,7 +247,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/dat-lich/doi-dich-vu/{id}', [DatLichController::class, 'doiDichVu']);
     Route::put('/dat-lich/huy/{id}', [DatLichController::class, 'huyLich']);
     Route::get('/lich-hen-sap-toi', [TaiKhoanController::class, 'lichHenSapToi']);
+    Route::get('lich-su-hoa-don-benh-nhan/{taiKhoanId}',[HoaDonController::class, 'getAllHoaDonTheoBenhNhan']);
     Route::get('/hoa-don/lich-su-hoa-don',[HoaDonController::class,'patientInvoices']);
+    Route::get('/lich-dat-da-co-san', [DatLichController::class, 'getLichDaDat']);
     Route::prefix('vi-tien')->group(function () {
         Route::get('/', [GiaoDichViController::class, 'thongTinVi']);
         Route::get('/lich-su', [GiaoDichViController::class, 'lichSu']);

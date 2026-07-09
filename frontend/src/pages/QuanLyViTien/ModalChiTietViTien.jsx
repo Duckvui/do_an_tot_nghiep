@@ -82,6 +82,15 @@ export default function ModalChiTietViTien({
 
               :
 
+              data.trang_thai ===
+              "that_bai"
+
+              ?
+
+              "red"
+
+              :
+
               "green"
             }
           >

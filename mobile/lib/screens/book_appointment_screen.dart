@@ -67,6 +67,8 @@ class _BookAppointmentScreenState
 
   List<DichVuModel>
   services = [];
+  List<DatLichModel> 
+  LichDaDat = [];
 
   @override
   void initState() {
@@ -143,36 +145,32 @@ class _BookAppointmentScreenState
   // =========================
   // CHỌN NGÀY
   // =========================
-  Future<void> pickDate() async {
+   Future<void> pickDate() async {
+  final picked = await showDatePicker(
+    context: context,
+    initialDate: DateTime.now(),
+    firstDate: DateTime.now(),
+    lastDate: DateTime(2035),
+  );
 
-    final picked =
-    await showDatePicker(
+  if (picked != null) {
+    final data = await apiService.getLichDatConTrong(
+      DateFormat('yyyy-MM-dd').format(picked),selectedDoctorId ?? 0
 
-      context: context,
-
-      initialDate:
-      DateTime.now(),
-
-      firstDate:
-      DateTime.now(),
-
-      lastDate:
-      DateTime(2035),
     );
-
-    if (picked != null) {
-
-      setState(() {
-
-        selectedDate = picked;
-      });
-    }
+    print(data);
+print(data.map((e) => e.gioHen).toList());
+    setState(() {
+      selectedDate = picked;
+      LichDaDat = data;
+    });
   }
+}
 
   // =========================
   // CHỌN GIỜ
   // =========================
-  Future<void> pickTime() async {
+Future<void> pickTime() async {
 
   final List<TimeOfDay> times = [];
 
@@ -195,6 +193,17 @@ class _BookAppointmentScreenState
       if (h == 19 && m > 0) continue;
 
       times.add(TimeOfDay(hour: h, minute: m));
+
+    times.removeWhere((time) {
+    final value =
+        "${time.hour.toString().padLeft(2, '0')}:"
+        "${time.minute.toString().padLeft(2, '0')}";
+
+    return LichDaDat.any((e) {
+      final gio = e.gioHen.toString().trim().substring(0, 5);
+      return gio == value;
+    });
+  });
     }
   }
 

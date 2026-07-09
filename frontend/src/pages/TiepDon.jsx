@@ -4,6 +4,7 @@ import { PlusOutlined, EditOutlined, DeleteOutlined, ClockCircleOutlined, Search
 import { useNavigate } from "react-router-dom";
 import { getAll, create, update, remove } from "../services/api";
 import dayjs from 'dayjs';
+import "../../src/pages/QuanLyThongTinCaNhan/echo"
 import AppTable from "../../src/components/common/AppTable";
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -18,13 +19,40 @@ export default function TiepDon() {
   const [showModal, setShowModal] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [getDsachBenhNhanChoKham, setGetDsachBenhNhanChoKham] = useState([]);
   const [loaiTiepDon, setLoaiTiepDon] = useState("vang_lai");
-  
+  const [benhNhanList, setBenhNhanList] = useState([]);
   const tinhThanh = ["An Giang", "Bắc Ninh", "Cà Mau", "Cao Bằng", "Đắk Lắk", "Điện Biên", "Đồng Nai", "Đồng Tháp", "Gia Lai", "Hà Nội", "Hà Tĩnh", "Hải Phòng", "Hưng Yên", "Khánh Hòa", "Lai Châu", "Lâm Đồng", "Lạng Sơn", "Lào Cai", "Nghệ An", "Ninh Bình", "Phú Thọ", "Quảng Ngãi", "Quảng Ninh", "Quảng Trị", "Sơn La", "Tây Ninh", "Thái Nguyên", "Thanh Hóa", "Thành phố Hồ Chí Minh", "Thành phố Cần Thơ", "Thành phố Đà Nẵng", "Tuyên Quang", "Vĩnh Long", "Huế"];
+  const fetchBenhNhan = async () => {
+  try {
 
+      const res = await getAll("benh-nhan");
+
+      setBenhNhanList(Array.isArray(res) ? res : []);
+
+    } catch (err) {
+
+      message.error("Không tải được danh sách bệnh nhân");
+
+    }
+  };
   const [filterPhong, setFilterPhong] = useState(null);
   const [searchText, setSearchText] = useState("");
+  const getDsachBNChoKham = async () => {
+  try {
+    const res = await getAll("so-luong-cho-kham");
 
+    const data = Array.isArray(res) ? res : [];
+
+    setGetDsachBenhNhanChoKham(data);
+
+    console.log(data);
+    console.log("Tổng số bệnh nhân:", data.length);
+
+  } catch (err) {
+    message.error("Lỗi kết nối server");
+  }
+};
   const fetchAllData = useCallback(async () => {
     setLoading(true);
     try {
@@ -49,7 +77,31 @@ export default function TiepDon() {
     }
   }, [filterPhong, searchText]);
 
-  useEffect(() => { fetchAllData(); }, [fetchAllData]);
+useEffect(() => {
+
+    fetchAllData();
+    getDsachBNChoKham();
+    fetchBenhNhan();
+
+    const channel = window.Echo.channel("tiep-don");
+
+    channel.listen(".tiep-don.created", () => {
+
+        console.log("Realtime tiếp đón");
+
+        fetchAllData();
+        getDsachBNChoKham();
+
+    });
+
+    return () => {
+
+        channel.stopListening(".tiep-don.created");
+        window.Echo.leaveChannel("tiep-don");
+
+    };
+
+}, [fetchAllData]);
 
   const onFinish = async (values) => {
     try {
@@ -98,6 +150,28 @@ export default function TiepDon() {
   ];
 
   return (
+    <>
+      <Row gutter={16} style={{ marginBottom: 20 }}>
+    {getDsachBenhNhanChoKham.map(item => (
+      <Col span={6} key={item.phong_id}>
+        <Card>
+          <h3>{item.phong.ten_phong}</h3>
+
+          <div
+            style={{
+              fontSize: 28,
+              fontWeight: "bold",
+              color: "#1677ff"
+            }}
+          >
+            {item.so_luong}
+          </div>
+
+          <div>Bệnh nhân chờ khám</div>
+        </Card>
+      </Col>
+    ))}
+  </Row>
     <div className="p-6">
       <Space direction="vertical" className="w-full" size="middle">
         <Card>
@@ -143,13 +217,74 @@ export default function TiepDon() {
             <Col span={8}><Form.Item name="dia_chi" label="Tỉnh/Thành phố"><Select showSearch optionFilterProp="children">{tinhThanh.map(t => <Option key={t} value={t}>{t}</Option>)}</Select></Form.Item></Col>
           </Row>
           <Row gutter={16}>
-            <Col span={12}><Form.Item name="loai_tiep_don" label="Hình thức"><Select onChange={setLoaiTiepDon}><Option value="vang_lai">Khám vãng lai</Option><Option value="dat_lich">Đặt lịch trước</Option></Select></Form.Item></Col>
-            {loaiTiepDon === 'dat_lich' && <Col span={12}><Form.Item name="gio_hen" label="Giờ hẹn" rules={[{ required: true }]}><TimePicker format="HH:mm" className="w-full" /></Form.Item></Col>}
+            <Col span={12}><Form.Item name="loai_tiep_don" label="Hình thức"><Select onChange={setLoaiTiepDon}><Option value="vang_lai">Bệnh mới</Option><Option value="nguoi_benh_cu">Bệnh nhân cũ</Option></Select></Form.Item></Col>
+            {loaiTiepDon === "nguoi_benh_cu" && (
+            <Col span={12}>
+
+            <Form.Item
+                name="benh_nhan_id"
+                label="Bệnh nhân cũ"
+                rules={[{ required: true }]}
+            >
+
+            <Select
+
+                showSearch
+
+                placeholder="Chọn bệnh nhân"
+
+                optionFilterProp="children"
+
+                onChange={(id)=>{
+
+                    const bn = benhNhanList.find(x=>x.id===id);
+
+                    if(!bn) return;
+
+                    form.setFieldsValue({
+
+                        ho_ten: bn.ho_ten,
+
+                        so_dien_thoai: bn.so_dien_thoai,
+
+                        ngay_sinh: dayjs(bn.ngay_sinh),
+
+                        gioi_tinh: bn.gioi_tinh,
+
+                        dia_chi: bn.dia_chi
+
+                    });
+
+                }}
+
+            >
+
+            {benhNhanList.map(item=>(
+
+            <Option
+                key={item.id}
+                value={item.id}
+            >
+
+            {item.ho_ten} - {item.so_dien_thoai}
+
+            </Option>
+
+            ))}
+
+            </Select>
+
+            </Form.Item>
+
+            </Col>
+
+            )}
           </Row>
           <Form.Item name="phong_id" label="Phòng khám" rules={[{ required: true }]}><Select>{roomList.map(r => <Option key={r.id} value={r.id}>{r.ten_phong}</Option>)}</Select></Form.Item>
           <Form.Item name="services" label="Dịch vụ khám" rules={[{ required: true }]}><Select mode="multiple">{serviceList.map(s => <Option key={s.id} value={s.id}>{s.ten_dich_vu}</Option>)}</Select></Form.Item>
         </Form>
       </Modal>
     </div>
+    </>
   );
 }

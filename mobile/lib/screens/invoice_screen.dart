@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
 import '../services/invoice_service.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
 class InvoiceScreen extends StatefulWidget {
 
   const InvoiceScreen({super.key});
@@ -20,41 +20,46 @@ class _InvoiceScreenState
   bool isLoading = true;
 
   List invoices = [];
+int? taiKhoanId;
 
-  @override
-  void initState() {
+@override
+void initState() {
+  super.initState();
+  loadData();
+}
 
-    super.initState();
+Future<void> loadData() async {
 
-    loadInvoices();
+  final prefs = await SharedPreferences.getInstance();
+
+  taiKhoanId = prefs.getInt("user_id");
+
+  if (taiKhoanId != null) {
+    await getInvoicePatientDetail(taiKhoanId!);
   }
+}
 
-  Future<void> loadInvoices() async {
+Future<void> getInvoicePatientDetail(int taiKhoanId) async {
 
-    final result =
-        await _invoiceService
-            .getPatientInvoices();
+  final result = await _invoiceService
+      .getInvoicePatientDetail(taiKhoanId);
 
-    if (!mounted) return;
+  if (!mounted) return;
 
-    if (result['success'] == true) {
+  if (result['success'] == true) {
 
-      setState(() {
+    setState(() {
+      invoices = result['data'];
+      isLoading = false;
+    });
 
-        invoices = result['data'];
+  } else {
 
-        isLoading = false;
-      });
-
-    } else {
-
-      setState(() {
-
-        isLoading = false;
-      });
-    }
+    setState(() {
+      isLoading = false;
+    });
   }
-
+}
   @override
   Widget build(BuildContext context) {
 

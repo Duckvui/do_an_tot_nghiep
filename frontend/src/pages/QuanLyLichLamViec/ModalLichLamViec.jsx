@@ -142,11 +142,12 @@ export default function AssignModal({
   // FETCH NHÂN VIÊN
   // =========================
 
-  useEffect(() => {
-
+useEffect(() => {
+  if (open) {
     fetchNhanVien();
-
-  }, []);
+    fetchSchedule();
+  }
+}, [open]);
 
   const fetchNhanVien =
   async () => {
@@ -176,7 +177,29 @@ export default function AssignModal({
       console.log(error);
     }
   };
+const fetchSchedule = async () => {
+  try {
+    const res = await getAll("/lich-lam-viec");
 
+    const list = Array.isArray(res)
+      ? res
+      : res.data || [];
+
+    const data = {};
+
+    list.forEach((item) => {
+      data[
+        `${item.tai_khoan_id}_${dayjs(item.ngay_lam).format("YYYY-MM-DD")}`
+      ] = item.ca_lam_viec_id;
+    });
+
+    setScheduleData(data);
+
+    console.log("SCHEDULE:", data);
+  } catch (error) {
+    console.log(error);
+  }
+};
   // =========================
   // SELECT CELL
   // =========================
@@ -349,16 +372,6 @@ export default function AssignModal({
 
           </Button>
 
-          <Button
-            size="large"
-            icon={
-              <FileExcelOutlined />
-            }
-          >
-
-            Nhập Excel
-
-          </Button>
 
           <Button
             danger
@@ -590,13 +603,6 @@ export default function AssignModal({
             Nghỉ
           </Button>
 
-          <Button
-            icon={<CopyOutlined />}
-          >
-
-            Sao chép tuần trước
-
-          </Button>
         </div>
       </div>
 

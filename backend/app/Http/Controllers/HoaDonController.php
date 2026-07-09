@@ -897,4 +897,145 @@ public function getHoaDonByKhamBenh($khamBenhId)
         ], 500);
     }
 }
+
+public function getAllHoaDonTheoBenhNhan($taiKhoanId)
+{
+    try {
+
+        $hoaDon = HoaDon::with([
+            'tiepDon.benhNhan',
+            'tiepDon.bacSi',
+            'tiepDon.khamBenh.chiDinh.dichVu',
+            'tiepDon.khamBenh.donThuoc.chiTietDonThuoc.thuoc',
+        ])
+        ->whereHas('tiepDon.benhNhan', function ($q) use ($taiKhoanId) {
+            $q->where('tai_khoan_id', $taiKhoanId);
+        })
+        ->latest()
+        ->first();
+
+        if (!$hoaDon) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Không tìm thấy hóa đơn'
+            ], 404);
+        }
+
+        $khamBenh = $hoaDon->tiepDon->khamBenh;
+
+        // ==========================
+        // DỊCH VỤ
+        // ==========================
+
+        $dichVu = [];
+
+        if ($khamBenh) {
+
+            $dichVu = $khamBenh->chiDinh
+                ->groupBy('dich_vu_id')
+                ->map(function ($items) {
+
+                    $first = $items->first();
+
+                    $gia = $first->dichVu?->gia ?? 0;
+
+                    return [
+
+                        'ten' => $first->dichVu?->ten_dich_vu,
+
+                        'so_luong' => $items->count(),
+
+                        'don_gia' => $gia,
+
+                        'thanh_tien' => $gia * $items->count(),
+
+                        'rang' => $items
+                            ->pluck('ket_qua')
+                            ->filter()
+                            ->values(),
+                    ];
+                })
+                ->values();
+        }
+
+        // ==========================
+        // THUỐC
+        // ==========================
+
+        $thuoc = [];
+
+        if ($khamBenh && $khamBenh->donThuoc) {
+
+            $thuoc = $khamBenh
+                ->donThuoc
+                ->chiTietDonThuoc
+                ->groupBy('thuoc_id')
+                ->map(function ($items) {
+
+                    $first = $items->first();
+
+                    $gia = $first->thuoc?->gia ?? 0;
+
+                    $sl = $items->sum('so_luong');
+
+                    return [
+
+                        'ten' => $first->thuoc?->ten_thuoc,
+
+                        'so_luong' => $sl,
+
+                        'don_gia' => $gia,
+
+                        'thanh_tien' => $gia * $sl,
+                    ];
+                })
+                ->values();
+        }
+        return response()->json([
+
+            'success' => true,
+
+            'data' => [[
+
+                'hoa_don_id' => $hoaDon->id,
+
+                'benh_nhan' => $hoaDon->tiepDon?->benhNhan,
+
+                'bac_si' => $hoaDon->tiepDon?->bacSi?->ho_ten,
+
+                'tong_tien' => $hoaDon->tong_tien,
+
+                'tien_khach_dua' => $hoaDon->tien_khach_dua,
+
+                'tien_tra_lai' => $hoaDon->tien_tra_lai,
+
+                'phuong_thuc_thanh_toan' => $hoaDon->phuong_thuc_thanh_toan,
+
+                'trang_thai' => $hoaDon->trang_thai,
+
+                'thoi_diem_thanh_toan' => $hoaDon->thoi_diem_thanh_toan,
+
+                'dich_vu' => $dichVu,
+
+                'thuoc' => $thuoc,
+
+                'tong_tien_dich_vu' => collect($dichVu)->sum('thanh_tien'),
+
+                'tong_tien_thuoc' => collect($thuoc)->sum('thanh_tien'),
+
+            ]]
+        ]);
+    } catch (\Throwable $e) {
+
+        return response()->json([
+
+            'success' => false,
+
+            'message' => $e->getMessage(),
+
+            'line' => $e->getLine()
+
+        ], 500);
+    }
+}
 }

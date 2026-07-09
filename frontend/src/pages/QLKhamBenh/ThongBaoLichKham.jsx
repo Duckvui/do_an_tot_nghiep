@@ -33,7 +33,7 @@ export default function ThongBaoLichKham(patients) {
         const difference =
           appointmentMinutes - currentMinutes;
 
-        if (difference < 0 || difference > 3) {
+        if (difference < 0 || difference > 15) {
           return;
         }
 

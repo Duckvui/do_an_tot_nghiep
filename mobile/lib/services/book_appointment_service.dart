@@ -7,6 +7,29 @@ class BookAppointmentService {
 
   final ApiService _api =
   ApiService();
+Future<List<DatLichModel>> getLichDatConTrong(
+    String ngayHen,
+    int bacSiId,
+) async {
+  try {
+    final response = await _api.get(
+      "lich-dat-da-co-san?bac_si_id=$bacSiId&ngay_hen=$ngayHen",
+    );
+
+    print(response);
+
+    if (response["success"] == true) {
+      return (response["data"] as List)
+          .map((e) => DatLichModel.fromJson(e))
+          .toList();
+    }
+
+    return [];
+  } catch (e) {
+    print("Lỗi API: $e");
+    return [];
+  }
+}
 
   // =========================
   // BÁC SĨ

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { Form, Input, Button, Typography, message } from "antd";
 import { UserOutlined, LockOutlined } from "@ant-design/icons";
 import { apiRequest } from "../../services/api";
@@ -98,6 +99,13 @@ const Login = () => {
               Đăng nhập
             </Button>
           </Form>
+
+          <div className="mt-6 text-center text-gray-500 text-sm">
+            Chưa có tài khoản?{" "}
+            <Link to="/dang-ky" className="text-[#2f54eb] font-medium hover:text-[#1d39c4]">
+              Đăng ký
+            </Link>
+          </div>
 
           <div className="mt-6 text-center text-gray-400 text-sm">
             Nha Khoa DV © 2026 - Giải pháp quản lý y tế thông minh

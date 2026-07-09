@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { create } from "../../services/api";
+import { useNavigate } from "react-router-dom";
 import {
     Avatar,
     Button,
@@ -33,7 +34,7 @@ export default function AISymptom() {
     const [result, setResult] = useState(null);
     const [submittedSymptom, setSubmittedSymptom] = useState("");
     const [isOpen, setIsOpen] = useState(false);
-
+    const navigate = useNavigate();
     const analyze = async () => {
         const cleanSymptom = symptom.trim();
 
@@ -56,6 +57,7 @@ export default function AISymptom() {
             message.error(err.message || "Không thể phân tích.");
         } finally {
             setLoading(false);
+            setSubmittedSymptom("");
         }
     };
 
@@ -146,6 +148,22 @@ export default function AISymptom() {
                                         <span>Kết quả gợi ý</span>
                                     </div>
 
+                                    {(result.ai?.tra_loi || result.ai?.mo_ta_phong_kham) && (
+                                        <Card className="ai-answer-card">
+                                            {result.ai?.tra_loi && (
+                                                <Text className="ai-answer-text">
+                                                    {result.ai.tra_loi}
+                                                </Text>
+                                            )}
+
+                                            {result.ai?.mo_ta_phong_kham && (
+                                                <Text className="ai-clinic-text">
+                                                    {result.ai.mo_ta_phong_kham}
+                                                </Text>
+                                            )}
+                                        </Card>
+                                    )}
+
                                     <div className="ai-result-grid">
                                         <Card className="ai-result-card">
                                             <Text className="ai-label">Chuyên khoa</Text>
@@ -220,6 +238,21 @@ export default function AISymptom() {
                                                                 type="primary"
                                                                 icon={<CalendarOutlined />}
                                                                 block
+                                                                onClick={() => {
+                                                                    // Xóa dữ liệu chat
+                                                                    setSymptom("");
+                                                                    setSubmittedSymptom("");
+                                                                    setResult(null);
+
+                                                                    // Chuyển sang trang đặt lịch
+                                                                    navigate("/dat-lich", {
+                                                                        state: {
+                                                                            doctorId: doctor.id,
+                                                                            doctorName: doctor.ho_ten,
+                                                                            specialty: doctor.chuyen_khoa,
+                                                                        },
+                                                                    });
+                                                                }}
                                                             >
                                                                 Đặt lịch với bác sĩ này
                                                             </Button>

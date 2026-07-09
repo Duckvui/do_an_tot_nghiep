@@ -10,7 +10,6 @@ class VatTuController extends Controller
     // ======================================================
     // DANH SÁCH VẬT TƯ ĐANG HOẠT ĐỘNG
     // ======================================================
-
     public function index()
     {
         try {

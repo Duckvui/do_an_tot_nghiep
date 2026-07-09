@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\BenhNhan;
 use App\Models\TiepDon;
 use App\Models\KhamBenh;
-
+use App\Events\TiepDonCreated;
 use Carbon\Carbon;
 
 class TiepDonController extends Controller
@@ -18,7 +18,20 @@ class TiepDonController extends Controller
      * TIẾP NHẬN BỆNH NHÂN
      * =========================
      */
+    public function getDanhSachChoKhamTheoPhong()
+        {
+            $data = TiepDon::select(
+                    'phong_id',
+                    DB::raw('COUNT(*) as so_luong')
+                )
+                ->whereDate('thoi_gian', today())
+                ->where('trang_thai', 'cho_kham')
+                ->groupBy('phong_id')
+                ->with('phong')
+                ->get();
 
+            return response()->json($data);
+        }
     public function store(Request $request)
     {
         DB::beginTransaction();
@@ -31,13 +44,13 @@ class TiepDonController extends Controller
              * =========================
              */
 
-            $benhNhan = BenhNhan::where(
-
-                'so_dien_thoai',
-
-                $request->phone
-
-            )->first();
+        $benhNhan = BenhNhan::where([
+                ['so_dien_thoai', $request->phone],
+                ['ho_ten', $request->name],
+                ['ngay_sinh', $request->birth],
+                ['dia_chi',$request->location],
+                ['gioi_tinh',$request->gender],
+            ])->first();   
 
             /**
              * =========================
@@ -160,6 +173,8 @@ class TiepDonController extends Controller
 
             DB::commit();
 
+            event(new TiepDonCreated());
+
             return response()->json([
 
                 'message' =>
@@ -184,7 +199,6 @@ class TiepDonController extends Controller
 
                     $nextStt,
             ]);
-
         } catch (\Exception $e) {
 
             DB::rollback();
@@ -453,111 +467,112 @@ class TiepDonController extends Controller
  * CẬP NHẬT THÔNG TIN TIẾP ĐÓN
  * =========================
  */
-public function update(Request $request, $id)
-{
-    DB::beginTransaction();
-    try {
-        $tiepDon = TiepDon::findOrFail($id);
+    public function update(Request $request, $id)
+    {
+        DB::beginTransaction();
+        try {
+            $tiepDon = TiepDon::findOrFail($id);
 
-        // Lấy dịch vụ từ mảng 'services' mà React gửi lên
-        // Nếu $request->services là mảng [1, 2], ta lấy phần tử đầu tiên
-        $dichVuId = !empty($request->services) ? (is_array($request->services) ? $request->services[0] : $request->services) : $tiepDon->dich_vu_id;
+            // Lấy dịch vụ từ mảng 'services' mà React gửi lên
+            // Nếu $request->services là mảng [1, 2], ta lấy phần tử đầu tiên
+            $dichVuId = !empty($request->services) ? (is_array($request->services) ? $request->services[0] : $request->services) : $tiepDon->dich_vu_id;
 
-        $tiepDon->update([
-            'bac_si_id'    => $request->bac_si_id ?? $tiepDon->bac_si_id,
-            'phong_id'     => $request->phong_id ?? $tiepDon->phong_id,
-            'dich_vu_id'   => $dichVuId,
-            'gio_hen'      => $request->gio_hen ?? $tiepDon->gio_hen,
-            'loai_tiep_don'=> $request->loai_tiep_don ?? $tiepDon->loai_tiep_don,
-        ]);
-
-        // Cập nhật thêm bảng Bệnh Nhân nếu cần (vì trong React bạn gửi 'name', 'phone'...)
-        if ($request->has('name')) {
-            $tiepDon->benhNhan->update([
-                'ho_ten' => $request->name,
-                'so_dien_thoai' => $request->phone,
-                'dia_chi' => $request->location,
+            $tiepDon->update([
+                'bac_si_id'    => $request->bac_si_id ?? $tiepDon->bac_si_id,
+                'phong_id'     => $request->phong_id ?? $tiepDon->phong_id,
+                'dich_vu_id'   => $dichVuId,
+                'gio_hen'      => $request->gio_hen ?? $tiepDon->gio_hen,
+                'loai_tiep_don'=> $request->loai_tiep_don ?? $tiepDon->loai_tiep_don,
             ]);
+
+            // Cập nhật thêm bảng Bệnh Nhân nếu cần (vì trong React bạn gửi 'name', 'phone'...)
+            if ($request->has('name')) {
+                $tiepDon->benhNhan->update([
+                    'ho_ten' => $request->name,
+                    'so_dien_thoai' => $request->phone,
+                    'dia_chi' => $request->location,
+                ]);
+            }
+
+            DB::commit();
+            return response()->json([
+                'message' => 'Cập nhật thông tin tiếp đón thành công!',
+                'data'    => $tiepDon
+            ], 200);
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json([
+                'message' => 'Lỗi hệ thống khi cập nhật',
+                'error'   => $e->getMessage()
+            ], 500);
         }
-
-        DB::commit();
-        return response()->json([
-            'message' => 'Cập nhật thông tin tiếp đón thành công!',
-            'data'    => $tiepDon
-        ], 200);
-
-    } catch (\Exception $e) {
-        DB::rollback();
-        return response()->json([
-            'message' => 'Lỗi hệ thống khi cập nhật',
-            'error'   => $e->getMessage()
-        ], 500);
     }
-}
-public function thongKeTrangThai(Request $request)
-{
-    $thang = $request->thang;
-    $nam = $request->nam;
+    public function thongKeTrangThai(Request $request)
+    {
+        $thang = $request->thang;
+        $nam = $request->nam;
 
-    return response()->json([
+        return response()->json([
 
-        [
-            'name' => 'Chờ khám',
-            'value' => TiepDon::where('trang_thai', 'cho_kham')
-                ->whereMonth('created_at', $thang)
-                ->whereYear('created_at', $nam)
-                ->count()
-        ],
+            [
+                'name' => 'Chờ khám',
+                'value' => TiepDon::where('trang_thai', 'cho_kham')
+                    ->whereMonth('created_at', $thang)
+                    ->whereYear('created_at', $nam)
+                    ->count()
+            ],
 
-        [
-            'name' => 'Đang khám',
-            'value' => TiepDon::where('trang_thai', 'dang_kham')
-                ->whereMonth('created_at', $thang)
-                ->whereYear('created_at', $nam)
-                ->count()
-        ],
+            [
+                'name' => 'Đang khám',
+                'value' => TiepDon::where('trang_thai', 'dang_kham')
+                    ->whereMonth('created_at', $thang)
+                    ->whereYear('created_at', $nam)
+                    ->count()
+            ],
 
-        [
-            'name' => 'Đã khám',
-            'value' => TiepDon::where('trang_thai', 'da_kham')
-                ->whereMonth('created_at', $thang)
-                ->whereYear('created_at', $nam)
-                ->count()
-        ],
+            [
+                'name' => 'Đã khám',
+                'value' => TiepDon::where('trang_thai', 'da_kham')
+                    ->whereMonth('created_at', $thang)
+                    ->whereYear('created_at', $nam)
+                    ->count()
+            ],
 
-        [
-            'name' => 'Đã hủy',
-            'value' => TiepDon::where('trang_thai', 'da_huy')
-                ->whereMonth('created_at', $thang)
-                ->whereYear('created_at', $nam)
-                ->count()
-        ]
+            [
+                'name' => 'Đã hủy',
+                'value' => TiepDon::where('trang_thai', 'da_huy')
+                    ->whereMonth('created_at', $thang)
+                    ->whereYear('created_at', $nam)
+                    ->count()
+            ]
 
-    ]);
-}
-public function thongKeLoaiTiepDon(Request $request)
-{
-    $thang = $request->thang;
-    $nam = $request->nam;
+        ]);
+    }
 
-    return response()->json([
+    public function thongKeLoaiTiepDon(Request $request)
+    {
+        $thang = $request->thang;
+        $nam = $request->nam;
 
-        [
-            'name' => 'Đặt lịch',
-            'value' => TiepDon::where('loai_tiep_don', 'dat_lich')
-                ->whereMonth('created_at', $thang)
-                ->whereYear('created_at', $nam)
-                ->count()
-        ],
+        return response()->json([
 
-        [
-            'name' => 'Khách vãng lai',
-            'value' => TiepDon::where('loai_tiep_don', 'vang_lai')
-                ->whereMonth('created_at', $thang)
-                ->whereYear('created_at', $nam)
-                ->count()
-        ]
+            [
+                'name' => 'Đặt lịch',
+                'value' => TiepDon::where('loai_tiep_don', 'dat_lich')
+                    ->whereMonth('created_at', $thang)
+                    ->whereYear('created_at', $nam)
+                    ->count()
+            ],
 
-    ]);
-}
+            [
+                'name' => 'Khách vãng lai',
+                'value' => TiepDon::where('loai_tiep_don', 'vang_lai')
+                    ->whereMonth('created_at', $thang)
+                    ->whereYear('created_at', $nam)
+                    ->count()
+            ]
+
+        ]);
+    }
 }

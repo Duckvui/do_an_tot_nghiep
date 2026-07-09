@@ -5,10 +5,11 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\TiepDon;
 use App\Models\KhamBenh;
+use App\Models\ChiDinh;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-
+use App\Events\TiepDonCreated;
 class KhamBenhController extends Controller
 {
 
@@ -527,6 +528,7 @@ public function update(
         }
 
         DB::commit();
+         event(new TiepDonCreated());
 
         return response()->json([
 

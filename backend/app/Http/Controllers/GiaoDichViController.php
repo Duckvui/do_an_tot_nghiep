@@ -176,7 +176,7 @@ class GiaoDichViController extends Controller
             // CHẶN CỘNG TIỀN 2 LẦN
             if (
                 $giaoDich->trang_thai
-                == 'thanh_cong'
+                !== 'cho_xac_nhan'
             ) {
 
                 return response()->json([
@@ -302,6 +302,76 @@ class GiaoDichViController extends Controller
 
         'data' => $data
     ]);
+}
+
+public function huyGiaoDich(
+    $id
+) {
+    DB::beginTransaction();
+
+    try {
+
+        $giaoDich =
+            GiaoDichVi::find($id);
+
+        if (!$giaoDich) {
+
+            return response()->json([
+
+                'success' => false,
+
+                'message' =>
+                'Không tìm thấy giao dịch'
+            ], 404);
+        }
+
+        if (
+            $giaoDich->trang_thai
+            !== 'cho_xac_nhan'
+        ) {
+
+            return response()->json([
+
+                'success' => false,
+
+                'message' =>
+                'Giao dịch đã xử lý'
+            ], 400);
+        }
+
+        $giaoDich->update([
+
+            'trang_thai' =>
+            'that_bai',
+
+            'noi_dung' =>
+            $giaoDich->noi_dung
+            ? $giaoDich->noi_dung . ' - Không duyệt'
+            : 'Không duyệt giao dịch ví',
+        ]);
+
+        DB::commit();
+
+        return response()->json([
+
+            'success' => true,
+
+            'message' =>
+            'Đã hủy giao dịch'
+        ]);
+
+    } catch (\Exception $e) {
+
+        DB::rollBack();
+
+        return response()->json([
+
+            'success' => false,
+
+            'message' =>
+            $e->getMessage()
+        ], 500);
+    }
 }
 public function thanhToan(
     Request $request

@@ -6,6 +6,7 @@ import {
 } from "react-router-dom";
 
 import Login from "./pages/Auth/DangNhap";
+import Register from "./pages/Auth/DangKy";
 
 import Dashboard from "./pages/TongQuan";
 
@@ -46,6 +47,11 @@ function App() {
         <Route
           path="/"
           element={<Login />}
+        />
+
+        <Route
+          path="/dang-ky"
+          element={<Register />}
         />
 
         {/* DASHBOARD */}

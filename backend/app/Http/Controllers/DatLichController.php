@@ -52,7 +52,7 @@ class DatLichController extends Controller
 
             ->orderBy(
                 'ngay_hen',
-                'asc'
+                'desc'
             )
 
             ->orderBy(
@@ -398,6 +398,21 @@ public function store(Request $request)
      * ĐỔI LỊCH KHÁM
      * =========================
      */
+    public function getLichDaDat(Request $request){
+        $request->validate([
+            'bac_si_id' => 'required|exists:bac_si,id',
+            'ngay_hen' => 'required|date|after_or_equal:today',
+        ]);
+    $lichdatontai = DatLich::where('bac_si_id', $request->bac_si_id)
+        ->where('ngay_hen', $request->ngay_hen)
+        ->where('tinh_trang', '!=', 'da_huy')
+        ->get();
+        return response()->json([
+            'success' => true,
+            'data' => $lichdatontai
+        ]);
+    }
+
     public function doiLich(
         Request $request,
         $id

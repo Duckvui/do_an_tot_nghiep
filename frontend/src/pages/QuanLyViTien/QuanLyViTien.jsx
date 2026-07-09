@@ -142,6 +142,43 @@ export default function QuanLyViTien() {
   };
 
   // =========================
+  // HỦY
+  // =========================
+  const huyGiaoDich =
+  async (id) => {
+
+    try {
+
+      const res =
+
+      await apiRequest(
+
+        `/admin/vi-tien/huy/${id}`,
+
+        "POST"
+      );
+
+      message.success(
+
+        res?.message ||
+
+        "Đã hủy giao dịch"
+      );
+
+      fetchData();
+
+    } catch (err) {
+
+      console.log(err);
+
+      message.error(
+        err?.message ||
+        "Hủy giao dịch thất bại"
+      );
+    }
+  };
+
+  // =========================
   // XEM CHI TIẾT
   // =========================
   const xemChiTiet =
@@ -246,7 +283,7 @@ export default function QuanLyViTien() {
     (item) =>
 
     item.trang_thai ===
-    "da_xac_nhan"
+    "thanh_cong"
 
   ).length
 
@@ -357,6 +394,8 @@ export default function QuanLyViTien() {
         onView={xemChiTiet}
 
         onConfirm={xacNhan}
+
+        onCancel={huyGiaoDich}
       />
 
       {/* MODAL */}

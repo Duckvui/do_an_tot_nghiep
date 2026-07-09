@@ -1,8 +1,8 @@
 import React, { useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
 
-import InDonThuoc from "./InDonThuoc";
-import InChiDinh from "./InChiDinh";
+import PrintablePrescription from "./InDonThuoc";
+import PrintableIndication from "./InChiDinh";
 
 import DanhSachBenhNhan from "./DanhSachBenhNhan";
 import FormKhamBenh from "./FormKhamBenh";
@@ -62,11 +62,11 @@ export default function DoctorDashboard() {
     closeReminder,
   } = ThongBaoLichKham(filteredPatients);
 
-  const InDonThuoc = useReactToPrint({
+  const printPrescription = useReactToPrint({
     contentRef: printMedicalRef,
   });
 
-  const InChiDinh = useReactToPrint({
+  const printIndication = useReactToPrint({
     contentRef: printIndicationRef,
   });
 
@@ -81,11 +81,11 @@ export default function DoctorDashboard() {
     if (!saved) return;
 
     window.setTimeout(() => {
-      InDonThuoc();
+      printPrescription();
 
       window.setTimeout(() => {
-        InChiDinh();
-      }, 300);
+        printIndication();
+      }, 1000);
     }, 300);
   };
 
@@ -95,7 +95,7 @@ export default function DoctorDashboard() {
     if (!saved) return;
 
     window.setTimeout(() => {
-      InChiDinh();
+      printIndication();
     }, 300);
   };
 
@@ -143,7 +143,7 @@ export default function DoctorDashboard() {
           onOpenFollowUp={() =>
             setShowFollowUpModal(true)
           }
-          onPrint={InDonThuoc}
+          onPrint={printPrescription}
         />
       )}
 
@@ -162,8 +162,8 @@ export default function DoctorDashboard() {
         onCreated={loadData}
       />
 
-      <div className="hidden">
-        <InDonThuoc
+      <div className="fixed left-[-10000px] top-0 bg-white">
+        <PrintablePrescription
           ref={printMedicalRef}
           prescription={prescription}
           patient={selectedPatient}
@@ -172,8 +172,8 @@ export default function DoctorDashboard() {
         />
       </div>
 
-      <div className="hidden">
-        <InChiDinh
+      <div className="fixed left-[-10000px] top-0 bg-white">
+        <PrintableIndication
           ref={printIndicationRef}
           patient={selectedPatient}
           symptoms={symptoms}

@@ -65,9 +65,15 @@ export default function BoLocViTien({
             </Select.Option>
 
             <Select.Option
-              value="da_xac_nhan"
+              value="thanh_cong"
             >
               Đã xác nhận
+            </Select.Option>
+
+            <Select.Option
+              value="that_bai"
+            >
+              Đã hủy
             </Select.Option>
 
           </Select>

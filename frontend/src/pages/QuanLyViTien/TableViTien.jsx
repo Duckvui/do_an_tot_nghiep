@@ -28,6 +28,8 @@ export default function WalletTable({
   onView,
 
   onConfirm,
+
+  onCancel,
 }) {
 
   const columns = [
@@ -156,6 +158,15 @@ export default function WalletTable({
 
             :
 
+            record.trang_thai ===
+            "that_bai"
+
+            ?
+
+            "red"
+
+            :
+
             "green"
           }
         >
@@ -210,6 +221,31 @@ export default function WalletTable({
               }
             >
               Xác nhận
+            </Button>
+          }
+
+          {
+
+            record.trang_thai ===
+            "cho_xac_nhan"
+
+            &&
+
+            <Button
+
+              danger
+
+              icon={
+                <CloseCircleOutlined />
+              }
+
+              onClick={() =>
+                onCancel(
+                  record.id
+                )
+              }
+            >
+              Hủy
             </Button>
           }
 

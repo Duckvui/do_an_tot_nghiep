@@ -79,39 +79,24 @@ class InvoiceService {
   // CHI TIẾT HÓA ĐƠN
   // =========================
 
-  Future<dynamic> getInvoiceDetail(
-    int id,
-  ) async {
+Future<dynamic> getInvoicePatientDetail(int taiKhoanId) async {
+  try {
+    final response = await _dio.get(
+      '$baseUrl/lich-su-hoa-don-benh-nhan/$taiKhoanId',
+    );
 
-    try {
+    return response.data;
+  } on DioException catch (e) {
+    print(e.response?.data);
 
-      final response =
-          await _dio.get(
-
-        '$baseUrl/patient/invoices/$id',
-      );
-
-      return response.data;
-
-    } on DioException catch (e) {
-
-      print(
-        "Lỗi chi tiết hóa đơn: "
-        "${e.response?.data}"
-      );
-
-      if (e.response != null) {
-
-        return e.response!.data;
-      }
-
-      return {
-
-        'success': false,
-
-        'message':
-            'Lỗi kết nối hệ thống.'
-      };
+    if (e.response != null) {
+      return e.response!.data;
     }
+
+    return {
+      "success": false,
+      "message": "Lỗi kết nối"
+    };
   }
+}
 }
