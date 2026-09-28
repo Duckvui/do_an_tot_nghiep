@@ -18,13 +18,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'check.perm' => \App\Http\Middleware\CheckPermission::class,
         ]);
 
-        $middleware->validateCsrfTokens(except: [
-            'api/*',
-            'login',
-            'register',
-            'broadcasting/auth',
-        ]);
-
         $middleware->statefulApi();
 
         $middleware->trustProxies();

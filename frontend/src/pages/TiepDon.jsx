@@ -32,7 +32,7 @@ export default function TiepDon() {
 
     } catch (err) {
 
-      message.error("Không tải được danh sách bệnh nhân");
+      message.error({ content: "Không tải được danh sách bệnh nhân" }, { duration: 3 });
 
     }
   };
@@ -212,13 +212,14 @@ useEffect(() => {
             <Col span={12}><Form.Item name="so_dien_thoai" label="Số điện thoại" rules={[{ required: true }]}><Input prefix={<PhoneOutlined />} /></Form.Item></Col>
           </Row>
           <Row gutter={16}>
-            <Col span={8}><Form.Item name="ngay_sinh" label="Ngày sinh"><DatePicker className="w-full" /></Form.Item></Col>
+            <Col span={8}>
+            <Form.Item name="ngay_sinh" label="Ngày sinh"><DatePicker className="w-full"format="DD/MM/YYYY"/></Form.Item></Col>
             <Col span={8}><Form.Item name="gioi_tinh" label="Giới tính"><Select><Option value="Nam">Nam</Option><Option value="Nữ">Nữ</Option></Select></Form.Item></Col>
             <Col span={8}><Form.Item name="dia_chi" label="Tỉnh/Thành phố"><Select showSearch optionFilterProp="children">{tinhThanh.map(t => <Option key={t} value={t}>{t}</Option>)}</Select></Form.Item></Col>
           </Row>
           <Row gutter={16}>
-            <Col span={12}><Form.Item name="loai_tiep_don" label="Hình thức"><Select onChange={setLoaiTiepDon}><Option value="vang_lai">Bệnh mới</Option><Option value="nguoi_benh_cu">Bệnh nhân cũ</Option></Select></Form.Item></Col>
-            {loaiTiepDon === "nguoi_benh_cu" && (
+            <Col span={12}><Form.Item name="loai_tiep_don" label="Hình thức"><Select onChange={setLoaiTiepDon}><Option value="vang_lai">Người Bệnh mới</Option><Option value="dat_lich">Bệnh nhân cũ</Option></Select></Form.Item></Col>
+            {loaiTiepDon === "dat_lich" && (
             <Col span={12}>
 
             <Form.Item
@@ -228,51 +229,70 @@ useEffect(() => {
             >
 
             <Select
+              showSearch
+              placeholder="Chọn bệnh nhân"
 
-                showSearch
+              optionFilterProp="children"
 
-                placeholder="Chọn bệnh nhân"
+              filterOption={(input, option) => {
 
-                optionFilterProp="children"
+                  const bn = benhNhanList.find(
+                      x => x.id === option.value
+                  );
 
-                onChange={(id)=>{
+                  if (!bn) return false;
 
-                    const bn = benhNhanList.find(x=>x.id===id);
+                  return (
+                      bn.id
+                          .toString()
+                          .includes(input) ||
 
-                    if(!bn) return;
+                      bn.ho_ten
+                          ?.toLowerCase()
+                          .includes(input.toLowerCase()) ||
 
-                    form.setFieldsValue({
+                      bn.so_dien_thoai
+                          ?.includes(input)
+                  );
+              }}
 
-                        ho_ten: bn.ho_ten,
+              onChange={(id) => {
 
-                        so_dien_thoai: bn.so_dien_thoai,
+                  const bn = benhNhanList.find(
+                      x => x.id === id
+                  );
 
-                        ngay_sinh: dayjs(bn.ngay_sinh),
+                  if (!bn) return;
 
-                        gioi_tinh: bn.gioi_tinh,
+                  form.setFieldsValue({
 
-                        dia_chi: bn.dia_chi
+                      ho_ten: bn.ho_ten,
 
-                    });
+                      so_dien_thoai: bn.so_dien_thoai,
 
-                }}
+                      ngay_sinh: dayjs(bn.ngay_sinh),
 
-            >
+                      gioi_tinh: bn.gioi_tinh,
 
-            {benhNhanList.map(item=>(
+                      dia_chi: bn.dia_chi,
 
-            <Option
-                key={item.id}
-                value={item.id}
-            >
+                  });
 
-            {item.ho_ten} - {item.so_dien_thoai}
+              }}
+          >
 
-            </Option>
+              {benhNhanList.map(item => (
 
-            ))}
+                  <Option
+                      key={item.id}
+                      value={item.id}
+                  >
+                      BN{item.id} - {item.ho_ten} - {item.so_dien_thoai}
+                  </Option>
 
-            </Select>
+              ))}
+
+          </Select>
 
             </Form.Item>
 

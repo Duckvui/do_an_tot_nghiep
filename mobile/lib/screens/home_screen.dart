@@ -93,10 +93,15 @@ class _DentalHomeScreenState
   Future<void> _handleLogout(
       BuildContext context) async {
 
-    SharedPreferences prefs =
-        await SharedPreferences.getInstance();
-
-    await prefs.clear();
+    try {
+      await _apiService.logout();
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Không thể đăng xuất. Vui lòng kiểm tra kết nối và thử lại.')),
+      );
+      return;
+    }
 
     if (!context.mounted) return;
 

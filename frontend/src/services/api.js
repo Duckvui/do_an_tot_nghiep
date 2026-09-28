@@ -1,15 +1,19 @@
 
-const BASE_URL = "http://127.0.0.1:8000/api";
+import { API_ORIGIN, csrfToken, ensureCsrfCookie } from "./session";
+const BASE_URL = `${API_ORIGIN}/api`;
 
 export const apiRequest = async (
   url,
   method = "GET",
-  data = null
+  data = null,
+  retryCsrf = true
 ) => {
 
   try {
 
-    const token = localStorage.getItem("token");
+    if (!["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase())) {
+      await ensureCsrfCookie();
+    }
 
     const cleanUrl = url.startsWith('/')
       ? url
@@ -23,9 +27,7 @@ export const apiRequest = async (
 
       "Accept": "application/json",
 
-      "Authorization": token
-        ? `Bearer ${token}`
-        : "",
+      ...(csrfToken() ? { "X-XSRF-TOKEN": csrfToken() } : {}),
     };
 
     let body = data;
@@ -53,10 +55,16 @@ export const apiRequest = async (
       `${BASE_URL}${cleanUrl}`,
       {
         method,
+        credentials: "include",
         headers,
         body,
       }
     );
+
+    if (res.status === 419 && retryCsrf) {
+      await ensureCsrfCookie(true);
+      return apiRequest(url, method, data, false);
+    }
 
     // =========================
     // RESPONSE
@@ -86,12 +94,14 @@ export const apiRequest = async (
 
     if (!res.ok) {
 
-      throw new Error(
+      const error = new Error(
 
         responseData?.message
 
         || `Lỗi ${res.status}`
       );
+      error.status = res.status;
+      throw error;
     }
 
     return responseData;

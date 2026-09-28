@@ -1,3 +1,4 @@
+import { logout } from "../services/logout";
 
 import {
   useState,
@@ -209,26 +210,13 @@ export default function Dashboard() {
   // LOGOUT
   // =========================
 
-  const handleLogout = () => {
-
-    localStorage.removeItem(
-      "token"
-    );
-
-    localStorage.removeItem(
-      "user"
-    );
-
-    // =========================
-    // XÓA ACTIVE PAGE
-    // =========================
-
-    localStorage.removeItem(
-      "activePage"
-    );
-
-    window.location.href =
-      "/login";
+  const handleLogout = async () => {
+    try {
+      await logout();
+      window.location.href = "/login";
+    } catch (error) {
+      window.alert(error.message || "Không thể đăng xuất. Vui lòng thử lại.");
+    }
   };
 
   return (

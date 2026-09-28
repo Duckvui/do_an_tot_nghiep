@@ -1,9 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { message } from "antd";
-import { getAll, update } from "../../services/api";
+import { khamBenhFacade } from "./KhamBenhFacace";
 
 export default function useKhamBenh() {
-  const [loading, setLoading] = useState(true);
+  const [loadingCatalogs, setLoadingCatalogs] = useState(true);
+  const [loadingPatients, setLoadingPatients] = useState(false);
+
   const [allPatients, setAllPatients] = useState([]);
   const [phongKhamList, setPhongKhamList] = useState([]);
   const [phongChiDinhList, setPhongChiDinhList] = useState([]);
@@ -21,66 +29,105 @@ export default function useKhamBenh() {
   const [prescription, setPrescription] = useState([]);
   const [chiDinhPhongId, setChiDinhPhongId] = useState("");
 
-  const isLocked =
-    selectedPatient?.trang_thai === "da_thanh_toan";
+  const activeRoomRef = useRef("");
+  const patientRequestRef = useRef(0);
+  const examinationRequestRef = useRef(0);
 
-  const loadData = useCallback(async () => {
-    try {
-      setLoading(true);
+  const loading = loadingCatalogs || loadingPatients;
+  const isLocked = selectedPatient?.trang_thai === "da_thanh_toan";
 
-      const roomId = selectedRoomId || 1;
-
-      const [
-        waitingPatients,
-        donePatients,
-        services,
-        medicines,
-        rooms,
-        indicationRooms,
-      ] = await Promise.all([
-        getAll(`tiep-don/cho-kham?phong_id=${roomId}`),
-        getAll(`tiep-don/da-kham?phong_id=${roomId}`),
-        getAll("dichvu"),
-        getAll("thuoc"),
-        getAll("phong-kham"),
-        getAll("phong-chi-dinh"),
-      ]);
-
-      setAllPatients([...waitingPatients, ...donePatients]);
-      setPhongChiDinhList(indicationRooms);
-
-      setMethodList(
-        services.map((service) => service.ten_dich_vu)
-      );
-
-      setMedicineStock(
-        medicines.map((medicine) => ({
-          id: medicine.id,
-          name: medicine.ten_thuoc,
-          unit: medicine.don_vi,
-        }))
-      );
-
-      const examinationRooms = rooms.filter(
-        (room) => room.loai_phong === "kham"
-      );
-
-      setPhongKhamList(examinationRooms);
-
-      if (!selectedRoomId && examinationRooms.length > 0) {
-        setSelectedRoomId(examinationRooms[0].id);
-      }
-    } catch (error) {
-      console.error("LOAD ERROR:", error);
-      message.error("Không thể tải dữ liệu khám bệnh");
-    } finally {
-      setLoading(false);
-    }
-  }, [selectedRoomId]);
-
+  // 1. Tải danh mục khi mở màn hình.
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    let ignore = false;
+
+    const loadCatalogs = async () => {
+      setLoadingCatalogs(true);
+
+      try {
+        const data = await khamBenhFacade.layDanhMuc();
+
+        if (ignore) return;
+
+        setMethodList(data.methodList);
+        setMedicineStock(data.medicineStock);
+        setPhongKhamList(data.phongKhamList);
+        setPhongChiDinhList(data.phongChiDinhList);
+
+        setSelectedRoomId(
+          (currentRoomId) =>
+            currentRoomId || data.phongKhamList[0]?.id || ""
+        );
+      } catch (error) {
+        if (ignore) return;
+
+        console.error("LOAD CATALOGS ERROR:", error);
+        message.error("Không thể tải danh mục khám bệnh");
+      } finally {
+        if (!ignore) {
+          setLoadingCatalogs(false);
+        }
+      }
+    };
+
+    loadCatalogs();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  // 2. Chỉ tải bệnh nhân của phòng hiện tại.
+  const loadData = useCallback(async () => {
+    const roomId = activeRoomRef.current;
+
+    if (!roomId) return;
+
+    const requestId = ++patientRequestRef.current;
+
+    setLoadingPatients(true);
+
+    try {
+      const patients = await khamBenhFacade.layBenhNhan(roomId);
+
+      // Bỏ qua kết quả nếu đã có lần tải mới hơn.
+      if (requestId !== patientRequestRef.current) return;
+
+      setAllPatients(patients);
+    } catch (error) {
+      if (requestId !== patientRequestRef.current) return;
+
+      console.error("LOAD PATIENTS ERROR:", error);
+      message.error("Không thể tải danh sách bệnh nhân");
+    } finally {
+      if (requestId === patientRequestRef.current) {
+        setLoadingPatients(false);
+      }
+    }
+  }, []);
+
+  // 3. Đổi phòng thì chỉ tải lại bệnh nhân.
+  useEffect(() => {
+    activeRoomRef.current = selectedRoomId;
+    setAllPatients([]);
+
+    if (selectedRoomId) {
+      loadData();
+    } else {
+      setLoadingPatients(false);
+    }
+
+    return () => {
+      patientRequestRef.current += 1;
+      activeRoomRef.current = "";
+    };
+  }, [selectedRoomId, loadData]);
+
+  // Bỏ qua kết quả tải phiếu khám nếu đã rời màn hình.
+  useEffect(() => {
+    return () => {
+      examinationRequestRef.current += 1;
+    };
+  }, []);
 
   const filteredPatients = useMemo(() => {
     return allPatients.filter((patient) => {
@@ -109,37 +156,35 @@ export default function useKhamBenh() {
     setChiDinhPhongId("");
   };
 
+  // 4. Facade quyết định có cần lấy phiếu cũ hay không.
   const startExamining = async (patient) => {
+    const requestId = ++examinationRequestRef.current;
+
     try {
-      resetExamination();
+      const data = await khamBenhFacade.moPhieuKham(patient);
 
-      const hasOldExamination = [
-        "hoan_thanh",
-        "cho_phau_thuat",
-        "da_thanh_toan",
-      ].includes(patient.trang_thai);
+      if (requestId !== examinationRequestRef.current) return;
 
-      if (hasOldExamination) {
-        const detail = await getAll(
-          `kham-benh/chi-tiet/${patient.id}`
-        );
-
-        setSymptoms(detail?.trieu_chung || "");
-        setConclusion(detail?.ket_luan || "");
-        setTeethData(detail?.teeth_data || {});
-        setPrescription(detail?.don_thuoc || []);
-        setChiDinhPhongId(detail?.phong_chi_dinh_id || "");
-      }
+      setSymptoms(data.symptoms);
+      setConclusion(data.conclusion);
+      setTeethData(data.teethData);
+      setPrescription(data.prescription);
+      setChiDinhPhongId(data.chiDinhPhongId);
 
       setSelectedPatient(patient);
       setIsExamining(true);
     } catch (error) {
+      if (requestId !== examinationRequestRef.current) return;
+
       console.error("START ERROR:", error);
       message.error("Không thể tải dữ liệu khám");
     }
   };
 
   const closeExamination = () => {
+    // Không để request đang chạy mở lại phiếu đã đóng.
+    examinationRequestRef.current += 1;
+
     setIsExamining(false);
     setSelectedPatient(null);
     resetExamination();
@@ -178,6 +223,7 @@ export default function useKhamBenh() {
     );
   };
 
+  // 5. Lưu qua Facade, sau đó chỉ tải lại bệnh nhân.
   const saveExamination = async (status) => {
     if (!selectedPatient) return false;
 
@@ -185,7 +231,6 @@ export default function useKhamBenh() {
       message.warning(
         "Phiếu khám đã hoàn thành, chỉ được phép xem"
       );
-
       return false;
     }
 
@@ -212,8 +257,7 @@ export default function useKhamBenh() {
         })),
       };
 
-      await update(
-        "kham-benh/hoan-thanh",
+      await khamBenhFacade.luuPhieuKham(
         selectedPatient.id,
         payload
       );
@@ -225,7 +269,6 @@ export default function useKhamBenh() {
     } catch (error) {
       console.error("SAVE ERROR:", error);
       message.error("Không thể lưu phiếu khám");
-
       return false;
     }
   };

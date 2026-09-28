@@ -1,3 +1,4 @@
+import { logout } from "../../services/logout";
 import { Link, useNavigate } from "react-router-dom";
 import { Dropdown } from "antd";
 import { UserOutlined } from "@ant-design/icons";
@@ -7,12 +8,14 @@ export default function Navbar() {
 
   const user = JSON.parse(localStorage.getItem("user"));
 
-  const handleLogout = () => {
-    localStorage.removeItem("user");
-    localStorage.removeItem("token");
-
-    navigate("/");
-    window.location.reload();
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/");
+      window.location.reload();
+    } catch (error) {
+      window.alert(error.message || "Không thể đăng xuất. Vui lòng thử lại.");
+    }
   };
 
   const items = [

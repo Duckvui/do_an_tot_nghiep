@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'token_storage.dart';
 import 'package:http/http.dart' as http;
 
 class ApiHandler {
@@ -9,10 +10,10 @@ class ApiHandler {
 
   // Cấu hình chung
   final String baseUrl = "http://10.0.2.2:8000/api";
-  String? _token;
+
 
   // Hàm lưu token sau khi login thành công
-  void setToken(String token) => _token = token;
+  Future<void> setToken(String token) => TokenStorage.write(token);
 
   // 2. Hàm cốt lõi để gọi API (Tái sử dụng cho mọi phương thức)
   Future<dynamic> request({
@@ -23,10 +24,11 @@ class ApiHandler {
     final url = Uri.parse("$baseUrl/$endpoint");
 
     // Cấu hình Header dùng chung
+    final token = await TokenStorage.read();
     final headers = {
       "Content-Type": "application/json",
       "Accept": "application/json",
-      if (_token != null) "Authorization": "Bearer $_token",
+      if (token != null) "Authorization": "Bearer $token",
     };
 
     http.Response response;

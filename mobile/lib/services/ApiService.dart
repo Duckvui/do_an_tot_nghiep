@@ -1,3 +1,4 @@
+import 'token_storage.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,11 +17,7 @@ class ApiService {
 
         onRequest: (options, handler) async {
 
-          final prefs =
-              await SharedPreferences.getInstance();
-
-          String? token =
-              prefs.getString('auth_token');
+          final token = await TokenStorage.read();
 
           if (token != null) {
 
@@ -87,10 +84,7 @@ class ApiService {
         final prefs =
             await SharedPreferences.getInstance();
 
-        await prefs.setString(
-          'auth_token',
-          token,
-        );
+        await TokenStorage.write(token);
 
         await prefs.setString(
           'role',
@@ -279,15 +273,15 @@ class ApiService {
         '$baseUrl/logout',
       );
 
-    } catch (e) {
-
-      print("Lỗi logout: $e");
+    } on DioException catch (e) {
+      // Keep the credential on network failure so revocation can be retried.
+      if (e.response?.statusCode != 401) rethrow;
     }
 
     final prefs =
         await SharedPreferences.getInstance();
 
-    await prefs.remove('auth_token');
+    await TokenStorage.clear();
 
     await prefs.remove('role');
 

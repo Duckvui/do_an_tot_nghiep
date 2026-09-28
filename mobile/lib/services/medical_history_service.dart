@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
+import 'token_storage.dart';
 
 import '../model/dat_lich.dart';
 import '../model/bac_si.dart';
@@ -115,17 +115,7 @@ static Future<void> loadBacSi() async {
   /// =========================
   /// TOKEN
   /// =========================
-  static Future<String?> getToken()
-  async {
-
-    SharedPreferences prefs =
-    await SharedPreferences
-        .getInstance();
-
-    return prefs.getString(
-      'auth_token',
-    );
-  }
+  static Future<String?> getToken() => TokenStorage.read();
 
   /// =========================
   /// LỊCH SỬ KHÁM

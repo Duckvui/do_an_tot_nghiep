@@ -14,12 +14,9 @@ const Login = () => {
     setLoading(true);
     setServerError("");
     try {
-      const res = await apiRequest("/login", "POST", values);
-      // Logic xử lý token giữ nguyên như cũ của bạn
-      let rawToken = res?.token;
-      if (rawToken) {
-        const match = rawToken.match(/\d+\|[\w\d]+/);
-        localStorage.setItem("token", match ? match[0] : rawToken);
+      const res = await apiRequest("/browser/login", "POST", values);
+      if (res?.user) {
+        localStorage.removeItem("token");
         localStorage.setItem("user", JSON.stringify(res.user || {}));
         localStorage.setItem("permissions", JSON.stringify(res.permissions || []));
         

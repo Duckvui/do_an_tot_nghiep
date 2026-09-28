@@ -1,5 +1,5 @@
+import 'token_storage.dart';
 import 'package:dio/dio.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class InvoiceService {
 
@@ -16,11 +16,7 @@ class InvoiceService {
 
         onRequest: (options, handler) async {
 
-          final prefs =
-              await SharedPreferences.getInstance();
-
-          String? token =
-              prefs.getString('auth_token');
+          final token = await TokenStorage.read();
 
           if (token != null) {
 
